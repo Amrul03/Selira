@@ -1,0 +1,357 @@
+<Window x:Class="Widget.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Widget"
+        Title="Pengaturan Widget" Icon="/Assets/widget.ico"
+        Width="920" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource Surface}" Foreground="{DynamicResource Text}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True">
+
+    <Window.Resources>
+        <Style x:Key="Heading" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,0,0,8" />
+        </Style>
+
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource Raised}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource Divider}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="Margin" Value="0,0,0,18" />
+        </Style>
+
+        <Style x:Key="Line" TargetType="Border">
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Background" Value="{DynamicResource Divider}" />
+        </Style>
+
+        <Style x:Key="SwitchRow" TargetType="CheckBox" BasedOn="{StaticResource Switch}">
+            <Setter Property="Height" Value="56" />
+        </Style>
+
+        <!-- Kode warna di sebelah contoh-contoh warnanya. -->
+        <Style x:Key="ColorBox" TargetType="TextBox" BasedOn="{StaticResource InputBox}">
+            <Setter Property="Width" Value="82" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="MaxLength" Value="10" />
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="ColorBox_MouseDown" />
+            <EventSetter Event="GotKeyboardFocus" Handler="ColorBox_GotKeyboardFocus" />
+            <EventSetter Event="TextChanged" Handler="ColorBox_TextChanged" />
+            <EventSetter Event="LostKeyboardFocus" Handler="ColorBox_LostKeyboardFocus" />
+        </Style>
+
+        <!-- Satu tema, dengan contohnya di atas dan namanya di bawah. Yang dipilih ditandai oleh ThemeMarker. -->
+        <Style x:Key="ThemeCard" TargetType="RadioButton">
+            <Setter Property="Height" Value="76" />
+            <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Glow" Style="{StaticResource Glow}" CornerRadius="7" />
+                            <DockPanel Margin="4,7,4,6">
+                                <TextBlock DockPanel.Dock="Bottom" Text="{TemplateBinding AutomationProperties.Name}" HorizontalAlignment="Center" />
+                                <ContentPresenter x:Name="Sample" />
+                            </DockPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Glow" Property="local:Motion.Shown" Value="True" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Sample" Property="local:Motion.Scale" Value="0.92" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource Text}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Satu kota di hasil pencarian. -->
+        <Style x:Key="CityButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="AutomationProperties.HelpText" Value="{Binding Region}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Glow" Style="{StaticResource Glow}" CornerRadius="4" />
+                            <TextBlock x:Name="Label" Margin="9,7" TextTrimming="CharacterEllipsis">
+                                <Run Text="{Binding Name, Mode=OneWay}" />
+                                <Run Text="{Binding Region, Mode=OneWay}" Foreground="{DynamicResource Dim}" FontSize="12" />
+                            </TextBlock>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Glow" Property="local:Motion.Shown" Value="True" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Glow" Property="local:Motion.Shown" Value="True" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Label" Property="local:Motion.Scale" Value="0.97" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="Root" Background="{DynamicResource Surface}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+            <Grid Margin="22,14,22,16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="20" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Heading}" Text="Isi widget" />
+                    <!-- ZIndex membuat hasil pencarian kota tampil di atas bagian-bagian di bawahnya. -->
+                    <Border x:Name="ContentCard" Style="{StaticResource Card}" Panel.ZIndex="1">
+                        <StackPanel>
+                            <CheckBox x:Name="WeatherSwitch" Style="{StaticResource SwitchRow}" AutomationProperties.Name="Cuaca"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="Cuaca" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Suhu sekarang dan prakiraan beberapa jam" />
+                                </StackPanel>
+                            </CheckBox>
+                            <!-- Tombol panah berputar di sini saja, supaya tidak lompat ke bagian yang tertutup hasil pencarian. -->
+                            <StackPanel x:Name="CityBlock" Panel.ZIndex="1" Margin="0,2,0,16" LostKeyboardFocus="CityBlock_LostKeyboardFocus"
+                                        KeyboardNavigation.DirectionalNavigation="Cycle">
+                                <TextBlock Text="{Binding CityDetail}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="WeatherSummary" Style="{StaticResource Hint}" Text="{Binding WeatherSummary}" Margin="0,0,0,9" />
+                                <TextBox x:Name="CityBox" Style="{StaticResource InputBox}" Tag="Cari kota" MaxLength="60"
+                                         AutomationProperties.Name="Cari kota"
+                                         TextChanged="CityBox_TextChanged" PreviewKeyDown="CityBox_PreviewKeyDown" />
+                                <Canvas Height="0" Panel.ZIndex="1">
+                                    <Border x:Name="Results" Canvas.Top="4" Width="{Binding ActualWidth, ElementName=CityBox}" Visibility="Collapsed"
+                                            Background="{DynamicResource Field}" BorderBrush="{DynamicResource Faint}" BorderThickness="1"
+                                            CornerRadius="{DynamicResource InnerRadius}" Padding="4">
+                                        <StackPanel>
+                                            <TextBlock x:Name="ResultsMessage" Style="{StaticResource Hint}" Margin="9,7" />
+                                            <ItemsControl x:Name="ResultsList" Focusable="False">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Style="{StaticResource CityButton}" Click="City_Click" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Canvas>
+                            </StackPanel>
+                            <CheckBox x:Name="EffectsSwitch" Style="{StaticResource SwitchRow}" Height="34" Margin="0,-10,0,10" Content="Efek cuaca bergerak"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed" />
+
+                            <Border Style="{StaticResource Line}" />
+                            <CheckBox x:Name="TasksSwitch" Style="{StaticResource SwitchRow}" AutomationProperties.Name="Tugas"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="Tugas" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Daftar tugas di panel, dengan pengingat" />
+                                </StackPanel>
+                            </CheckBox>
+                            <CheckBox x:Name="ReminderSoundSwitch" Style="{StaticResource SwitchRow}" Height="34" Margin="0,-6,0,10" Content="Bunyikan pengingat"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed" />
+
+                            <Border Style="{StaticResource Line}" />
+                            <CheckBox x:Name="MusicSwitch" Style="{StaticResource SwitchRow}" AutomationProperties.Name="Musik"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="Musik" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Lagu yang sedang diputar, atau lagu dari laptop" />
+                                </StackPanel>
+                            </CheckBox>
+                            <DockPanel x:Name="FolderBlock" Margin="0,2,0,16">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="Pilih folder" Margin="14,0,0,0"
+                                        VerticalAlignment="Center" AutomationProperties.Name="Pilih folder musik" Click="Folder_Click" />
+                                <StackPanel>
+                                    <TextBlock x:Name="FolderName" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock x:Name="FolderPath" Style="{StaticResource Hint}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                            <CheckBox x:Name="LyricsSwitch" Style="{StaticResource SwitchRow}" Height="50" Margin="0,-6,0,10" AutomationProperties.Name="Lirik"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="Lirik" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Dicari di LRCLIB.net dengan judul, artis, album, dan durasi" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <Border Style="{StaticResource Line}" />
+                            <CheckBox x:Name="SystemSwitch" Style="{StaticResource SwitchRow}" AutomationProperties.Name="CPU dan RAM"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="CPU dan RAM" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Beban laptop, tampil di panel" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <Border Style="{StaticResource Line}" />
+                            <CheckBox x:Name="BatterySwitch" Style="{StaticResource SwitchRow}" AutomationProperties.Name="Baterai"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="Baterai" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Termasuk peringatan saat baterai lemah" />
+                                </StackPanel>
+                            </CheckBox>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Hint}" Margin="2,-4,0,0" Text="Data cuaca dari Open-Meteo.com, lirik dari LRCLIB.net" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource Heading}" Text="Tampilan" />
+                    <Border x:Name="LookCard" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Tema" Margin="0,14,0,6" />
+                            <Grid Margin="-8,0,-8,8">
+                                <UniformGrid x:Name="ThemeChoices" Columns="4">
+                                    <RadioButton Style="{StaticResource ThemeCard}" AutomationProperties.Name="Gelap" Tag="{x:Static local:ThemeChoice.Dark}" Checked="Theme_Checked" />
+                                    <RadioButton Style="{StaticResource ThemeCard}" AutomationProperties.Name="Terang" Tag="{x:Static local:ThemeChoice.Light}" Checked="Theme_Checked" />
+                                    <RadioButton Style="{StaticResource ThemeCard}" AutomationProperties.Name="Ikuti Windows" Tag="{x:Static local:ThemeChoice.Auto}" Checked="Theme_Checked"
+                                                 ToolTip="Gelap atau terang, sama dengan Windows" />
+                                    <RadioButton Style="{StaticResource ThemeCard}" AutomationProperties.Name="Kustom" Tag="{x:Static local:ThemeChoice.Custom}" Checked="Theme_Checked"
+                                                 ToolTip="Warna pilihanmu sendiri" />
+                                    <RadioButton Style="{StaticResource ThemeCard}" AutomationProperties.Name="Buku" Tag="{x:Static local:ThemeChoice.Book}" Checked="Theme_Checked"
+                                                 ToolTip="Mengecil menjadi pembatas buku" />
+                                    <RadioButton Style="{StaticResource ThemeCard}" AutomationProperties.Name="Jendela" Tag="{x:Static local:ThemeChoice.Window}" Checked="Theme_Checked"
+                                                 ToolTip="Mengecil menjadi tali tirai. Siang dan malamnya mengikuti jam" />
+                                    <RadioButton Style="{StaticResource ThemeCard}" AutomationProperties.Name="Kaca" Tag="{x:Static local:ThemeChoice.Glass}" Checked="Theme_Checked"
+                                                 ToolTip="Bening dan buram. Gelap atau terangnya sama dengan Windows" />
+                                </UniformGrid>
+                                <!-- Meluncur ke tema yang dipilih. -->
+                                <Border x:Name="ThemeMarker" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"
+                                        BorderBrush="{DynamicResource Accent}" BorderThickness="2" CornerRadius="7" />
+                            </Grid>
+                            <Grid x:Name="CustomHost" ClipToBounds="True">
+                                <StackPanel x:Name="CustomBlock" Height="82" VerticalAlignment="Top">
+                                    <DockPanel>
+                                        <TextBox x:Name="SurfaceBox" DockPanel.Dock="Right" Style="{StaticResource ColorBox}" AutomationProperties.Name="Kode warna latar" />
+                                        <StackPanel x:Name="SurfaceSwatches" DockPanel.Dock="Right" Orientation="Horizontal" RadioButton.Checked="Swatch_Checked">
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#191919" AutomationProperties.Name="Latar abu-abu gelap" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#18233A" AutomationProperties.Name="Latar biru tua" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#16302B" AutomationProperties.Name="Latar hijau tua" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#2A1E3C" AutomationProperties.Name="Latar ungu tua" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#33241C" AutomationProperties.Name="Latar cokelat tua" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#F6EFE3" AutomationProperties.Name="Latar krem" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#E6F0FA" AutomationProperties.Name="Latar biru muda" />
+                                        </StackPanel>
+                                        <TextBlock Text="Latar" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <DockPanel Margin="0,8,0,0">
+                                        <TextBox x:Name="AccentBox" DockPanel.Dock="Right" Style="{StaticResource ColorBox}" AutomationProperties.Name="Kode warna aksen" />
+                                        <StackPanel x:Name="AccentSwatches" DockPanel.Dock="Right" Orientation="Horizontal" RadioButton.Checked="Swatch_Checked">
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#7F77DD" AutomationProperties.Name="Aksen ungu" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#4C9FE6" AutomationProperties.Name="Aksen biru" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#2FB8A6" AutomationProperties.Name="Aksen toska" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#63B54A" AutomationProperties.Name="Aksen hijau" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#E0B020" AutomationProperties.Name="Aksen kuning" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#F08A3C" AutomationProperties.Name="Aksen oranye" />
+                                            <RadioButton Style="{StaticResource Swatch}" Background="#E86A9A" AutomationProperties.Name="Aksen merah muda" />
+                                        </StackPanel>
+                                        <TextBlock Text="Aksen" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </StackPanel>
+                            </Grid>
+
+                            <Border Style="{StaticResource Line}" />
+                            <DockPanel Height="54">
+                                <TextBlock x:Name="RadiusText" DockPanel.Dock="Right" Width="46" TextAlignment="Right" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource Dim}" />
+                                <Slider x:Name="RadiusSlider" DockPanel.Dock="Right" Style="{StaticResource LineSlider}" Width="170" VerticalAlignment="Center"
+                                        Maximum="{x:Static local:Settings.MaxCornerRadius}" SmallChange="1" LargeChange="2"
+                                        TickFrequency="1" IsSnapToTickEnabled="True"
+                                        AutomationProperties.Name="Lengkungan sudut" ValueChanged="Radius_Changed" />
+                                <TextBlock Text="Lengkungan sudut" VerticalAlignment="Center" />
+                            </DockPanel>
+
+                            <Border Style="{StaticResource Line}" />
+                            <DockPanel Margin="0,14">
+                                <!-- Gambar layar kecil; tiap garis adalah satu tempat untuk widget. -->
+                                <Border DockPanel.Dock="Right" Width="150" Height="84" CornerRadius="6" Margin="16,0,0,0" Padding="2"
+                                        Background="{DynamicResource Field}" BorderBrush="{DynamicResource Faint}" BorderThickness="1">
+                                    <Grid x:Name="Spots">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <RadioButton Style="{StaticResource Spot}" AutomationProperties.Name="Kiri atas" Checked="Spot_Checked"
+                                                     HorizontalContentAlignment="Left" VerticalContentAlignment="Top" />
+                                        <RadioButton Grid.Column="1" Style="{StaticResource Spot}" AutomationProperties.Name="Tengah atas" Checked="Spot_Checked"
+                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Top" />
+                                        <RadioButton Grid.Column="2" Style="{StaticResource Spot}" AutomationProperties.Name="Kanan atas" Checked="Spot_Checked"
+                                                     HorizontalContentAlignment="Right" VerticalContentAlignment="Top" />
+                                        <RadioButton Grid.Row="1" Style="{StaticResource Spot}" AutomationProperties.Name="Kiri bawah" Checked="Spot_Checked"
+                                                     HorizontalContentAlignment="Left" VerticalContentAlignment="Bottom" />
+                                        <RadioButton Grid.Row="1" Grid.Column="1" Style="{StaticResource Spot}" AutomationProperties.Name="Tengah bawah" Checked="Spot_Checked"
+                                                     HorizontalContentAlignment="Center" VerticalContentAlignment="Bottom" />
+                                        <RadioButton Grid.Row="1" Grid.Column="2" Style="{StaticResource Spot}" AutomationProperties.Name="Kanan bawah" Checked="Spot_Checked"
+                                                     HorizontalContentAlignment="Right" VerticalContentAlignment="Bottom" />
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Posisi" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Klik salah satu tempat di gambar layar, atau geser widgetnya langsung" />
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border x:Name="BehaviorCard" Style="{StaticResource Card}">
+                        <StackPanel>
+                            <CheckBox x:Name="AutoMinimizeSwitch" Style="{StaticResource SwitchRow}" AutomationProperties.Name="Mengecil otomatis"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="Mengecil otomatis" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Menyisakan bagian kecil di tepi layar selama tidak dipakai" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <Border Style="{StaticResource Line}" />
+                            <CheckBox x:Name="PeekSwitch" Style="{StaticResource SwitchRow}" AutomationProperties.Name="Muncul sebentar"
+                                      Checked="Switch_Changed" Unchecked="Switch_Changed">
+                                <StackPanel>
+                                    <TextBlock Text="Muncul sebentar" />
+                                    <TextBlock Style="{StaticResource Hint}" Text="Saat lagu berganti, charger dicolok, atau cuaca berubah" />
+                                </StackPanel>
+                            </CheckBox>
+
+                            <Border Style="{StaticResource Line}" />
+                            <CheckBox x:Name="AutostartSwitch" Style="{StaticResource SwitchRow}" Content="Buka otomatis saat Windows dinyalakan"
+                                      Checked="Autostart_Changed" Unchecked="Autostart_Changed" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</Window>

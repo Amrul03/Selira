@@ -1,0 +1,185 @@
+<UserControl x:Class="Widget.TasksView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Widget">
+    <UserControl.Resources>
+        <!-- Lingkaran di depan tugas; terisi setelah tugasnya selesai. -->
+        <Style x:Key="DoneBox" TargetType="CheckBox">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Grid Background="Transparent">
+                            <Ellipse x:Name="Ring" Width="16" Height="16" Stroke="{DynamicResource Dim}" StrokeThickness="1.4" />
+                            <Grid x:Name="Fill" Width="16" Height="16" local:Motion.Shown="False" local:Motion.PopOn="{TemplateBinding IsChecked}">
+                                <Ellipse Fill="{DynamicResource Accent}" />
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="9" Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" />
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource Accent}" />
+                                <Setter TargetName="Ring" Property="local:Motion.Scale" Value="1.12" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Fill" Property="local:Motion.Shown" Value="True" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="TaskButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+            <Setter Property="AutomationProperties.HelpText" Value="{Binding Due}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="2,0,8,0">
+                            <ContentPresenter x:Name="Label" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Label" Property="local:Motion.Scale" Value="0.97" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tombol yang membuka menu pilihan; Tag adalah ikon di depannya. -->
+        <Style x:Key="ChoiceButton" TargetType="Button">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid x:Name="Body">
+                            <Border Background="{DynamicResource Field}" BorderBrush="{DynamicResource Faint}" BorderThickness="1"
+                                    CornerRadius="{DynamicResource InnerRadius}" />
+                            <Border x:Name="Glow" Style="{StaticResource Glow}" />
+                            <DockPanel Margin="7,0,6,0">
+                                <TextBlock Style="{StaticResource Icon}" Text="{TemplateBinding Tag}" FontSize="13" Foreground="{DynamicResource Dim}" Margin="0,0,5,0" />
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="8" Foreground="{DynamicResource Dim}" Margin="3,1,0,0" />
+                                <ContentPresenter VerticalAlignment="Center" />
+                            </DockPanel>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Glow" Property="local:Motion.Shown" Value="True" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Body" Property="local:Motion.Scale" Value="0.96" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Body" Property="Opacity" Value="0.45" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <DockPanel x:Name="ListPage" Margin="18,8,18,15">
+            <DockPanel DockPanel.Dock="Top" Height="28">
+                <Button x:Name="AddButton" DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="28" Height="28" Content="&#xE710;" FontSize="13"
+                        Margin="0,0,-6,0" AutomationProperties.Name="Tambah tugas" Click="Add_Click" />
+                <TextBlock VerticalAlignment="Center">
+                    <Run Text="Tugas" FontWeight="SemiBold" />
+                    <Run x:Name="Summary" Foreground="{DynamicResource Dim}" FontSize="12" />
+                </TextBlock>
+            </DockPanel>
+            <Grid>
+                <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False" Margin="-6,0,-10,0">
+                    <ItemsControl x:Name="Rows" Focusable="False" AutomationProperties.Name="Daftar tugas">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Grid x:Name="Row" Height="25" Background="Transparent">
+                                    <Border x:Name="Glow" Style="{StaticResource Glow}" />
+                                    <DockPanel>
+                                        <CheckBox Style="{StaticResource DoneBox}" IsChecked="{Binding IsDone, Mode=OneWay}"
+                                                  AutomationProperties.Name="{Binding Text, StringFormat=Selesai: {0}}"
+                                                  Checked="Done_Changed" Unchecked="Done_Changed" />
+                                        <Button Style="{StaticResource TaskButton}" Click="Row_Click">
+                                            <DockPanel>
+                                                <TextBlock x:Name="Due" DockPanel.Dock="Right" Text="{Binding Due}" Foreground="{DynamicResource Dim}"
+                                                           FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                                <TextBlock x:Name="Label" Text="{Binding Text}" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                        </Button>
+                                    </DockPanel>
+                                </Grid>
+                                <DataTemplate.Triggers>
+                                    <Trigger SourceName="Row" Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="Glow" Property="local:Motion.Shown" Value="True" />
+                                    </Trigger>
+                                    <DataTrigger Binding="{Binding IsLate}" Value="True">
+                                        <Setter TargetName="Due" Property="Foreground" Value="{DynamicResource Warning}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsDone}" Value="True">
+                                        <Setter TargetName="Label" Property="Foreground" Value="{DynamicResource Dim}" />
+                                        <Setter TargetName="Label" Property="TextDecorations" Value="Strikethrough" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <StackPanel x:Name="Empty" VerticalAlignment="Center" Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Text="Belum ada tugas" Foreground="{DynamicResource Dim}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                    <Button Style="{StaticResource TextButton}" Content="Tambah tugas" Click="Add_Click" />
+                </StackPanel>
+            </Grid>
+        </DockPanel>
+
+        <!-- Menambah atau mengubah tugas, di tempat yang sama dengan daftarnya. -->
+        <Grid x:Name="FormPage" Margin="18,11,18,0" VerticalAlignment="Top" Visibility="Collapsed" KeyDown="Form_KeyDown">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="36" />
+                <RowDefinition Height="36" />
+                <RowDefinition Height="28" />
+            </Grid.RowDefinitions>
+            <TextBox x:Name="NameInput" Style="{StaticResource InputBox}" Height="29" FontSize="13" VerticalAlignment="Top"
+                     AutomationProperties.Name="Nama tugas" TextChanged="Input_Changed" />
+            <TextBlock Text="Mau mengerjakan apa?" Foreground="{DynamicResource Dim}" FontSize="13" Margin="10,5,0,0" IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Text, ElementName=NameInput}" Value="">
+                                <Setter Property="Visibility" Value="Visible" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <!-- Lebarnya pas untuk "30 menit sebelumnya" dengan huruf tema Buku, yang paling lebar. -->
+            <DockPanel Grid.Row="1" Height="28" VerticalAlignment="Top">
+                <Button x:Name="DateButton" Style="{StaticResource ChoiceButton}" Tag="&#xE787;" MinWidth="114" Click="Date_Click" />
+                <TextBox x:Name="TimeInput" Style="{StaticResource InputBox}" Width="56" Height="28" Margin="6,0" FontSize="13" MaxLength="5"
+                         AutomationProperties.Name="Jam tenggat" ToolTip="Ketik jamnya, atau putar roda mouse di atasnya"
+                         TextChanged="Input_Changed" PreviewMouseWheel="Time_MouseWheel" PreviewKeyDown="Time_PreviewKeyDown"
+                         GotKeyboardFocus="Time_GotKeyboardFocus" LostKeyboardFocus="Time_LostKeyboardFocus" PreviewMouseLeftButtonDown="Time_MouseDown" />
+                <Button x:Name="LeadButton" Style="{StaticResource ChoiceButton}" Tag="&#xEA8F;" Click="Lead_Click" />
+            </DockPanel>
+
+            <DockPanel Grid.Row="2">
+                <Button x:Name="DeleteButton" Style="{StaticResource IconButton}" Width="28" Height="28" FontSize="14" Content="&#xE74D;" Margin="-6,0,4,0"
+                        AutomationProperties.Name="Hapus tugas" Click="Delete_Click" />
+                <Button x:Name="SaveButton" DockPanel.Dock="Right" Style="{StaticResource AccentButton}" Content="Simpan" Click="Save_Click" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource TextButton}" Content="Batal" Margin="0,0,6,0" Click="Cancel_Click" />
+                <TextBlock x:Name="Hint" Foreground="{DynamicResource Warning}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>

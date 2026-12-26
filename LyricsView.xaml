@@ -1,0 +1,94 @@
+<UserControl x:Class="Widget.LyricsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Widget">
+    <UserControl.Resources>
+        <!-- Satu baris lirik. Yang sedang dinyanyikan terang dan sedikit membesar. -->
+        <Style x:Key="LyricLine" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Text}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Grid x:Name="Words" Margin="0,5" RenderTransformOrigin="0,0.5">
+                                <TextBlock x:Name="Quiet" Text="{Binding Text}" Foreground="{DynamicResource Dim}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="Lit" Text="{Binding Text}" Foreground="{DynamicResource Text}" TextWrapping="Wrap"
+                                           local:Motion.Shown="False" />
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                                <Setter TargetName="Lit" Property="local:Motion.Shown" Value="True" />
+                                <Setter TargetName="Words" Property="local:Motion.Scale" Value="1.08" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding CanJump}" Value="True" />
+                                    <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Lit" Property="local:Motion.Shown" Value="True" />
+                            </MultiDataTrigger>
+                            <!-- Lirik tanpa waktu dibaca seperti teks biasa. -->
+                            <DataTrigger Binding="{Binding CanJump}" Value="False">
+                                <Setter TargetName="Quiet" Property="Foreground" Value="{DynamicResource Text}" />
+                                <Setter TargetName="Words" Property="Margin" Value="0,2" />
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Style="{StaticResource Section}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- Tanpa latar, pudarnya dihitung dari baris teratas yang terlihat, bukan dari tepi atasnya. -->
+            <ScrollViewer x:Name="Scroller" Background="Transparent" VerticalScrollBarVisibility="Hidden" FocusVisualStyle="{StaticResource FocusRing}"
+                          AutomationProperties.Name="Lirik" TextOptions.TextFormattingMode="Ideal"
+                          PreviewMouseWheel="Scroller_PreviewMouseWheel" PreviewKeyDown="Scroller_PreviewKeyDown">
+                <ScrollViewer.OpacityMask>
+                    <LinearGradientBrush EndPoint="0,1">
+                        <GradientStop Offset="0" Color="Transparent" />
+                        <GradientStop Offset="0.12" Color="Black" />
+                        <GradientStop Offset="0.88" Color="Black" />
+                        <GradientStop Offset="1" Color="Transparent" />
+                    </LinearGradientBrush>
+                </ScrollViewer.OpacityMask>
+                <!-- Jarak di atas dan di bawah diatur oleh kodenya, supaya baris pertama dan terakhir bisa sampai ke tengah. -->
+                <StackPanel x:Name="Page" Background="Transparent">
+                    <TextBlock x:Name="Hint" Foreground="{DynamicResource Dim}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10" />
+                    <ItemsControl x:Name="LineList" Focusable="False" Margin="0,0,26,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource LyricLine}" IsEnabled="{Binding CanJump}" Click="Line_Click" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Koreksi untuk pemutar yang laporan posisinya meleset, atau lirik yang penanda waktunya kurang tepat. -->
+            <StackPanel x:Name="Timing" Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,-6,4">
+                <TextBlock Text="Waktu lirik" Foreground="{DynamicResource Dim}" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <RepeatButton Style="{StaticResource IconButton}" Content="&#xE738;" FontSize="11" Width="26" Height="26" Interval="120"
+                              AutomationProperties.Name="Lirik lebih lambat" Click="Later_Click" />
+                <TextBlock x:Name="OffsetText" Width="54" FontSize="12" TextAlignment="Center" VerticalAlignment="Center" />
+                <RepeatButton Style="{StaticResource IconButton}" Content="&#xE710;" FontSize="11" Width="26" Height="26" Interval="120"
+                              AutomationProperties.Name="Lirik lebih cepat" Click="Sooner_Click" />
+            </StackPanel>
+
+            <!-- Pengganti liriknya selama belum ada yang bisa ditampilkan. -->
+            <StackPanel x:Name="Notice" VerticalAlignment="Center">
+                <TextBlock x:Name="NoticeText" Foreground="{DynamicResource Dim}" TextAlignment="Center" TextWrapping="Wrap" />
+                <Button x:Name="RetryButton" Style="{StaticResource TextButton}" Content="Coba lagi" HorizontalAlignment="Center"
+                        Margin="0,10,0,0" Click="Retry_Click" />
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

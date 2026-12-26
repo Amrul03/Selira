@@ -1,0 +1,424 @@
+<Window x:Class="Widget.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Widget"
+        Title="Widget"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent" ResizeMode="NoResize"
+        ShowInTaskbar="False" ShowActivated="False" Topmost="True" WindowStartupLocation="Manual"
+        FontFamily="{DynamicResource TextFont}" FontSize="14" Foreground="{DynamicResource Text}"
+        TextOptions.TextFormattingMode="Display" Typography.NumeralStyle="Lining" UseLayoutRounding="True">
+
+    <Window.Resources>
+        <Style x:Key="BatteryIcon" TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+            <Setter Property="Text" Value="{Binding BatteryGlyph}" />
+            <Setter Property="local:Motion.PopOn" Value="{Binding BatteryGlyph}" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Margin" Value="0,0,6,0" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Battery.IsLow}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BatteryLabel" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Battery.IsLow}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Seluruh isi widget saat kecil adalah satu tombol tanpa bingkai yang membuka panel. -->
+        <Style x:Key="OpenButton" TargetType="Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource Text}" />
+            <Setter Property="AutomationProperties.Name" Value="Buka panel" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PreviousButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Content" Value="&#xE892;" />
+            <Setter Property="AutomationProperties.Name" Value="Lagu sebelumnya" />
+            <Setter Property="IsEnabled" Value="{Binding Media.CanPrevious, FallbackValue=False}" />
+            <EventSetter Event="Click" Handler="Previous_Click" />
+        </Style>
+        <Style x:Key="PlayButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Content" Value="{Binding PlayGlyph}" />
+            <Setter Property="local:Motion.PopOn" Value="{Binding PlayGlyph}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding PlayLabel}" />
+            <Setter Property="IsEnabled" Value="{Binding Media.CanToggle, FallbackValue=False}" />
+            <EventSetter Event="Click" Handler="Play_Click" />
+        </Style>
+        <Style x:Key="NextButton" TargetType="Button" BasedOn="{StaticResource IconButton}">
+            <Setter Property="Content" Value="&#xE893;" />
+            <Setter Property="AutomationProperties.Name" Value="Lagu berikutnya" />
+            <Setter Property="IsEnabled" Value="{Binding Media.CanNext, FallbackValue=False}" />
+            <EventSetter Event="Click" Handler="Next_Click" />
+        </Style>
+
+        <!-- Sampul lagu; ikon musik terlihat selama sampulnya belum ada. -->
+        <Style x:Key="Cover" TargetType="Control">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Control">
+                        <Grid>
+                            <Border Background="{DynamicResource CoverBack}" CornerRadius="{DynamicResource InnerRadius}">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xEC4F;" Foreground="{DynamicResource CoverIcon}"
+                                           FontSize="{TemplateBinding FontSize}" HorizontalAlignment="Center" />
+                            </Border>
+                            <Border CornerRadius="{DynamicResource InnerRadius}">
+                                <Border.Background>
+                                    <ImageBrush ImageSource="{Binding Media.Cover}" Stretch="UniformToFill"
+                                                RenderOptions.BitmapScalingMode="HighQuality" />
+                                </Border.Background>
+                            </Border>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="local:SongSlider">
+            <Setter Property="Template" Value="{x:Null}" />
+            <Setter Property="Background" Value="{DynamicResource Hover}" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="SmallChange" Value="5" />
+            <Setter Property="LargeChange" Value="15" />
+            <Setter Property="FocusVisualStyle" Value="{StaticResource WideFocusRing}" />
+            <Setter Property="AutomationProperties.Name" Value="Posisi lagu" />
+        </Style>
+
+        <Style x:Key="SongTime" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <!-- Artis di bawah judul lagu; hilang kalau kosong. -->
+        <Style x:Key="SongArtist" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="LoadLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource Dim}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="LoadBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="4" />
+            <Setter Property="Margin" Value="0,5,0,0" />
+            <Setter Property="Foreground" Value="{DynamicResource Accent}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" Background="{DynamicResource Hover}" CornerRadius="2" />
+                            <Border x:Name="PART_Indicator" Background="{TemplateBinding Foreground}" CornerRadius="2" HorizontalAlignment="Left" />
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <ContextMenu x:Key="Menu" Style="{StaticResource CardMenu}" Opened="Menu_Opened" Closed="Menu_Closed">
+            <MenuItem Header="Mengecil otomatis" IsCheckable="True" Click="AutoMinimize_Click" />
+            <MenuItem Header="Pengaturan" Click="Settings_Click" />
+            <MenuItem Header="Kembalikan ke tengah atas" Click="ResetPosition_Click" />
+            <MenuItem Header="Keluar" Click="Exit_Click" />
+        </ContextMenu>
+    </Window.Resources>
+
+    <!-- Jendelanya transparan dan sedikit lebih besar dari panel. Yang bereaksi terhadap mouse hanya isi Reach. -->
+    <Grid x:Name="Reach" ContextMenu="{StaticResource Menu}" ContextMenuOpening="Reach_ContextMenuOpening"
+          MouseEnter="Reach_MouseEnter" MouseLeave="Reach_MouseLeave"
+          PreviewMouseLeftButtonDown="Reach_PreviewMouseLeftButtonDown"
+          PreviewMouseMove="Reach_PreviewMouseMove"
+          PreviewMouseLeftButtonUp="Reach_PreviewMouseLeftButtonUp"
+          LostMouseCapture="Reach_LostMouseCapture">
+        <!-- Celah sampai tepi layar, supaya kursor yang didorong sampai mentok tetap berada di widget. Warnanya tidak terlihat,
+             tetapi tidak boleh sepenuhnya transparan karena Windows akan meneruskan kliknya ke jendela di belakang. -->
+        <Border x:Name="EdgeGap" HorizontalAlignment="Left" VerticalAlignment="Top" Background="#01000000" MouseLeftButtonUp="Open_Click" />
+
+        <!-- Satu-satunya yang terlihat. Melebar dan bergerak di dalam jendela. -->
+        <Grid x:Name="Shell" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <!-- Badannya digambar oleh Skin menurut temanya: lapisan ini di belakang isinya, dan ShellFront di depannya. -->
+            <local:ShellLayer x:Name="ShellBack" />
+            <local:GlassLight x:Name="ShellLight" />
+
+            <Grid x:Name="Views">
+
+                <!-- Mengecil. Tampilannya hanya badan di belakangnya; tombol ini menangkap kliknya. -->
+                <Button x:Name="BarView" Style="{StaticResource OpenButton}" Click="Open_Click" />
+
+                <!-- Diam. Bagian yang tampil, jarak di antaranya, dan lebarnya diatur oleh ArrangeViews. -->
+                <Button x:Name="IdleView" Style="{StaticResource OpenButton}" Height="44" Padding="16,0"
+                        HorizontalAlignment="Center" VerticalAlignment="Top" Click="Open_Click">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition x:Name="WeatherGap" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition x:Name="BatteryGap" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <local:WeatherScene x:Name="IdleScene" Grid.ColumnSpan="7" Margin="-16,0" />
+                        <TextBlock x:Name="IdleClock" Text="{Binding Clock}" FontWeight="SemiBold" VerticalAlignment="Center"
+                                   local:Motion.RiseOn="{Binding Clock}" />
+                        <TextBlock x:Name="IdleDate" Grid.Column="2" Text="{Binding ShortDate}" Foreground="{DynamicResource Dim}" FontSize="13"
+                                   VerticalAlignment="Center" local:Motion.RiseOn="{Binding ShortDate}" />
+                        <StackPanel x:Name="IdleWeather" Grid.Column="4" Orientation="Horizontal">
+                            <Viewbox Width="20" Height="20" Margin="0,0,6,0" local:Motion.PopOn="{Binding WeatherIcon}">
+                                <Path Style="{StaticResource WeatherIcon}" Data="{Binding WeatherIcon}" />
+                            </Viewbox>
+                            <TextBlock Text="{Binding Temperature}" VerticalAlignment="Center" local:Motion.RiseOn="{Binding Temperature}" />
+                        </StackPanel>
+                        <StackPanel x:Name="IdleBattery" Grid.Column="6" Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource BatteryIcon}" />
+                            <TextBlock Style="{StaticResource BatteryLabel}" Text="{Binding BatteryText}" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+
+                <!-- Ada lagu -->
+                <Grid x:Name="SongView" Width="380" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="SongOpen" Style="{StaticResource OpenButton}" Click="Open_Click">
+                        <DockPanel>
+                            <TextBlock x:Name="SongClock" DockPanel.Dock="Right" Text="{Binding Clock}" Foreground="{DynamicResource Dim}"
+                                       FontSize="12" VerticalAlignment="Center" local:Motion.RiseOn="{Binding Clock}" />
+                            <!-- Panggung berisi semua yang ikut bergeser saat lagunya berganti. -->
+                            <Grid x:Name="SongStage">
+                                <DockPanel>
+                                    <Control x:Name="SongCover" Style="{StaticResource Cover}" Width="32" Height="32" FontSize="15" />
+                                    <StackPanel Margin="11,0,10,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="SongTitle" Text="{Binding Media.Title}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                        <Grid>
+                                            <Grid.Style>
+                                                <Style TargetType="Grid">
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Media.Artist}" Value="">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Grid.Style>
+                                            <!-- Selama garis lagunya disentuh, artisnya digantikan waktunya. -->
+                                            <Border>
+                                                <Border.Style>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="local:Motion.Shown" Value="True" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMouseOver, ElementName=SongSeek}" Value="True">
+                                                                <Setter Property="local:Motion.Shown" Value="False" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock x:Name="SongArtist" Style="{StaticResource SongArtist}" Text="{Binding Media.Artist}" />
+                                            </Border>
+                                            <TextBlock>
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource SongTime}">
+                                                        <Setter Property="local:Motion.Shown" Value="False" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsMouseOver, ElementName=SongSeek}" Value="True">
+                                                                <Setter Property="local:Motion.Shown" Value="True" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                                <Run Text="{Binding Elapsed, ElementName=SongSeek, Mode=OneWay}" />
+                                                <Run Text="dari" />
+                                                <Run Text="{Binding Length, ElementName=SongSeek, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </Grid>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Grid>
+                        </DockPanel>
+                    </Button>
+                    <StackPanel x:Name="SongButtons" Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="SongPrevious" Style="{StaticResource PreviousButton}" Width="28" Focusable="False" />
+                        <Button x:Name="SongPlay" Style="{StaticResource PlayButton}" Width="28" Focusable="False" />
+                        <Button x:Name="SongNext" Style="{StaticResource NextButton}" Width="28" Focusable="False" />
+                    </StackPanel>
+                    <local:SongSlider x:Name="SongSeek" Grid.ColumnSpan="2" IsCompact="True" Focusable="False" Height="12" Margin="10,0"
+                                      VerticalAlignment="Bottom" />
+                </Grid>
+
+                <!-- Kabar singkat: charger, baterai lemah, cuaca, dan pengingat. Isi dan ukurannya diatur oleh ShowNotice. -->
+                <Grid x:Name="NoticeView" HorizontalAlignment="Center" VerticalAlignment="Top">
+                    <local:WeatherScene x:Name="NoticeScene" />
+                    <Button x:Name="NoticeOpen" Style="{StaticResource OpenButton}" Click="Notice_Click">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid x:Name="NoticeIcon" Width="22" Margin="0,0,10,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="NoticeGlyph" Style="{StaticResource Icon}" FontSize="18" HorizontalAlignment="Center"
+                                           RenderTransformOrigin="0.5,0.1" />
+                                <Viewbox Width="21" Height="21">
+                                    <Path x:Name="NoticeDrawing" Style="{StaticResource WeatherIcon}" />
+                                </Viewbox>
+                            </Grid>
+                            <StackPanel x:Name="NoticeText" Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock x:Name="NoticeTitle" TextTrimming="CharacterEllipsis" />
+                                <TextBlock x:Name="NoticeDetail" Foreground="{DynamicResource Dim}" FontSize="12" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <TextBlock x:Name="NoticeClock" Grid.Column="2" Text="{Binding Clock}" Foreground="{DynamicResource Dim}"
+                                       FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                    <StackPanel x:Name="NoticeButtons" Orientation="Horizontal" VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="46,0,0,12">
+                        <Button x:Name="NoticeDone" Style="{StaticResource AccentButton}" Content="Selesai" Focusable="False" Margin="0,0,8,0" Click="NoticeDone_Click" />
+                        <Button x:Name="NoticeSnooze" Style="{StaticResource TextButton}" Content="Tunda 10 menit" Focusable="False" Click="NoticeSnooze_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Panel penuh. Bagian yang tampil diatur oleh ArrangeViews. Tinggi tiap bagian ditulis pasti karena tinggi panel
+                     dihitung darinya. -->
+                <StackPanel x:Name="PanelView" Width="380" HorizontalAlignment="Center" VerticalAlignment="Top"
+                            KeyboardNavigation.TabNavigation="Cycle">
+                    <Border Height="54" Padding="18,0">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,-6,0">
+                                <ToggleButton x:Name="CalendarToggle" Style="{StaticResource IconToggle}" Content="&#xE787;" FontSize="15" Margin="0,0,2,0"
+                                              AutomationProperties.Name="Kalender" Checked="Extra_Checked" Unchecked="Extra_Unchecked" />
+                                <Button Style="{StaticResource IconButton}" Content="&#xE713;" FontSize="15"
+                                        AutomationProperties.Name="Pengaturan" Click="Settings_Click" />
+                                <Button Style="{StaticResource IconButton}" Content="&#xE70E;" FontSize="13" Margin="2,0,0,0"
+                                        AutomationProperties.Name="Ciutkan panel" Click="Close_Click" />
+                            </StackPanel>
+                            <TextBlock VerticalAlignment="Center" local:Motion.RiseOn="{Binding Clock}">
+                                <Run Text="{Binding Clock, Mode=OneWay}" FontSize="22" FontWeight="SemiBold" />
+                                <Run Text="{Binding LongDate, Mode=OneWay}" Foreground="{DynamicResource Dim}" FontSize="13" />
+                            </TextBlock>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Tempat kalender dan tempat di bawah lagu membuka dan menutup dengan mengubah tingginya. -->
+                    <Grid x:Name="CalendarHost" ClipToBounds="True">
+                        <local:CalendarView x:Name="CalendarSection" Height="245" VerticalAlignment="Top" />
+                    </Grid>
+
+                    <Border x:Name="MusicSection" Style="{StaticResource Section}" Height="69">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="0,0,-6,0">
+                                <!-- Sedikit lebih sempit dari biasanya, supaya judul lagunya dapat tempat lebih lebar. -->
+                                <Button Style="{StaticResource PreviousButton}" Width="28" />
+                                <Button Style="{StaticResource PlayButton}" Width="28" />
+                                <Button Style="{StaticResource NextButton}" Width="28" />
+                                <ToggleButton x:Name="LyricsToggle" Style="{StaticResource IconToggle}" Content="&#xE720;" FontSize="15" Width="28"
+                                              AutomationProperties.Name="Lirik" Checked="Extra_Checked" Unchecked="Extra_Unchecked" />
+                                <ToggleButton x:Name="SongsToggle" Style="{StaticResource IconToggle}" Content="&#xE8FD;" FontSize="15" Width="28"
+                                              AutomationProperties.Name="Lagu di laptop" Checked="Extra_Checked" Unchecked="Extra_Unchecked" />
+                            </StackPanel>
+                            <Grid x:Name="PanelStage">
+                                <DockPanel>
+                                    <Control x:Name="PanelCover" Style="{StaticResource Cover}" Width="44" Height="44" FontSize="20" />
+                                    <StackPanel Margin="12,0,8,0" VerticalAlignment="Center">
+                                        <TextBlock x:Name="PanelTitle" Text="{Binding Media.Title, FallbackValue='Tidak ada lagu'}"
+                                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Media.Title}" />
+                                        <TextBlock x:Name="PanelArtist" Style="{StaticResource SongArtist}" Text="{Binding Media.Artist}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Hanya ada kalau pemutarnya memberi tahu posisi dan durasi lagunya. -->
+                    <DockPanel x:Name="SeekSection" Height="30" Margin="18,0" LastChildFill="True">
+                        <TextBlock Style="{StaticResource SongTime}" MinWidth="34" Margin="0,2,0,0" Text="{Binding Elapsed, ElementName=PanelSeek}" />
+                        <TextBlock DockPanel.Dock="Right" Style="{StaticResource SongTime}" MinWidth="34" Margin="0,2,0,0" TextAlignment="Right"
+                                   Text="{Binding Length, ElementName=PanelSeek}" />
+                        <local:SongSlider x:Name="PanelSeek" Height="20" Margin="6,0" VerticalAlignment="Top" />
+                    </DockPanel>
+
+                    <Grid x:Name="MusicHost" ClipToBounds="True">
+                        <local:SongsView x:Name="SongsSection" Height="245" VerticalAlignment="Top" />
+                        <local:LyricsView x:Name="LyricsSection" Height="245" VerticalAlignment="Top" />
+                    </Grid>
+
+                    <local:InfoView x:Name="InfoSection" Height="127" />
+
+                    <Border x:Name="SystemSection" Style="{StaticResource Section}" Height="55">
+                        <UniformGrid Rows="1" Margin="-10,0">
+                            <StackPanel Margin="10,0" VerticalAlignment="Center">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding CpuText}" />
+                                    <TextBlock Style="{StaticResource LoadLabel}" Text="CPU" />
+                                </DockPanel>
+                                <ProgressBar local:Motion.Value="{Binding Load.Cpu, Mode=OneWay}" AutomationProperties.Name="Beban CPU">
+                                    <ProgressBar.Style>
+                                        <Style TargetType="ProgressBar" BasedOn="{StaticResource LoadBar}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsCpuBusy}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ProgressBar.Style>
+                                </ProgressBar>
+                            </StackPanel>
+                            <StackPanel Margin="10,0" VerticalAlignment="Center">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding MemoryText}" />
+                                    <TextBlock Style="{StaticResource LoadLabel}">
+                                        <Run Text="RAM" />
+                                        <Run Text="{Binding MemoryDetail, Mode=OneWay}" />
+                                    </TextBlock>
+                                </DockPanel>
+                                <ProgressBar local:Motion.Value="{Binding Load.Memory, Mode=OneWay}" AutomationProperties.Name="Pemakaian RAM">
+                                    <ProgressBar.Style>
+                                        <Style TargetType="ProgressBar" BasedOn="{StaticResource LoadBar}">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsMemoryBusy}" Value="True">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Warning}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </ProgressBar.Style>
+                                </ProgressBar>
+                            </StackPanel>
+                        </UniformGrid>
+                    </Border>
+
+                    <Border x:Name="BatterySection" Style="{StaticResource Section}" Height="45">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource BatteryIcon}" />
+                            <TextBlock Style="{StaticResource BatteryLabel}" Text="{Binding BatteryDetail}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+
+            <local:ShellLayer x:Name="ShellFront" IsFront="True" IsHitTestVisible="False" />
+        </Grid>
+    </Grid>
+</Window>

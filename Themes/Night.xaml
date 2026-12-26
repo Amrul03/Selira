@@ -1,0 +1,42 @@
+<!-- Jendela malam hari. Langitnya digambar oleh WeatherPainter. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Surface" Color="#18243F" />
+    <SolidColorBrush x:Key="Raised" Color="#213051" />
+    <SolidColorBrush x:Key="Field" Color="#2A3C63" />
+    <SolidColorBrush x:Key="Outline" Color="#40D9B48C" />
+    <SolidColorBrush x:Key="Divider" Color="#374C76" />
+    <SolidColorBrush x:Key="Hover" Color="#2EFFFFFF" />
+    <SolidColorBrush x:Key="Pressed" Color="#4DFFFFFF" />
+    <SolidColorBrush x:Key="Text" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Dim" Color="#C3CFE2" />
+    <SolidColorBrush x:Key="Faint" Color="#768AAE" />
+    <SolidColorBrush x:Key="Warning" Color="#FFB4A8" />
+    <SolidColorBrush x:Key="Accent" Color="#EE9474" />
+    <SolidColorBrush x:Key="OnAccent" Color="#2A120A" />
+    <SolidColorBrush x:Key="CoverBack" Color="#93462F" />
+    <SolidColorBrush x:Key="CoverIcon" Color="#FFE1D2" />
+
+    <!-- Untuk WindowSkin. Garis di antara bagian panel adalah kisi-kisi kayunya. -->
+    <SolidColorBrush x:Key="SectionBrush" Color="#6E4A31" />
+    <LinearGradientBrush x:Key="Wood" EndPoint="0,1">
+        <GradientStop Color="#80553A" Offset="0" />
+        <GradientStop Color="#5F3D27" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Sill" EndPoint="0,1">
+        <GradientStop Color="#8A5D40" Offset="0" />
+        <GradientStop Color="#50321F" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="WoodLine" Color="#38220F" />
+    <SolidColorBrush x:Key="WoodShine" Color="#59E3BE98" />
+    <SolidColorBrush x:Key="LitWood" Color="#E3B58A" />
+    <LinearGradientBrush x:Key="Brass" EndPoint="0,1">
+        <GradientStop Color="#D9B363" Offset="0" />
+        <GradientStop Color="#8F6726" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Cord" Color="#B99768" />
+    <SolidColorBrush x:Key="PlainThread" Color="#8E7768" />
+    <SolidColorBrush x:Key="CurtainLight" Color="#B45F48" />
+    <SolidColorBrush x:Key="CurtainMiddle" Color="#974731" />
+    <SolidColorBrush x:Key="CurtainDark" Color="#6B2C1C" />
+</ResourceDictionary>

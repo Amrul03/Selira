@@ -1,0 +1,40 @@
+<!-- Buku: halaman kertas, tinta cokelat tua, dan sampul kulit merah. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Surface" Color="#F7F0DF" />
+    <SolidColorBrush x:Key="Raised" Color="#FCF8EC" />
+    <SolidColorBrush x:Key="Field" Color="#EFE5CD" />
+    <SolidColorBrush x:Key="Outline" Color="#4D5B4326" />
+    <SolidColorBrush x:Key="Divider" Color="#D9CAAC" />
+    <SolidColorBrush x:Key="Hover" Color="#E8DCC0" />
+    <SolidColorBrush x:Key="Pressed" Color="#DACBA7" />
+    <SolidColorBrush x:Key="Text" Color="#2E2418" />
+    <SolidColorBrush x:Key="Dim" Color="#675540" />
+    <SolidColorBrush x:Key="Faint" Color="#A8977C" />
+    <SolidColorBrush x:Key="Warning" Color="#A8261A" />
+    <SolidColorBrush x:Key="Accent" Color="#8E2B2B" />
+    <SolidColorBrush x:Key="OnAccent" Color="#FBF4E4" />
+    <SolidColorBrush x:Key="CoverBack" Color="#8E2B2B" />
+    <SolidColorBrush x:Key="CoverIcon" Color="#F2DDB4" />
+
+    <!-- Untuk BookSkin -->
+    <LinearGradientBrush x:Key="Leather" EndPoint="0,1">
+        <GradientStop Color="#8A3632" Offset="0" />
+        <GradientStop Color="#6B2422" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="LitLeather" Color="#C9614F" />
+    <LinearGradientBrush x:Key="Paper" EndPoint="0,1">
+        <GradientStop Color="#FBF5E6" Offset="0" />
+        <GradientStop Color="#F4EBD6" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="PageEdge" Color="#EFE4C8" />
+    <SolidColorBrush x:Key="PageLine" Color="#C6B48C" />
+    <LinearGradientBrush x:Key="Ribbon" EndPoint="1,0">
+        <GradientStop Color="#A12623" Offset="0" />
+        <GradientStop Color="#CB3E36" Offset="0.38" />
+        <GradientStop Color="#B5302B" Offset="0.7" />
+        <GradientStop Color="#93211F" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Stitch" Color="#59F3C9A8" />
+    <SolidColorBrush x:Key="RibbonNote" Color="#FBE9D0" />
+</ResourceDictionary>

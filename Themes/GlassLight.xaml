@@ -1,0 +1,34 @@
+<!-- Kaca terang, dipakai kalau yang di belakang widget terang. Bening tidaknya diatur di GlassTone.
+     Warna-warna transparannya diletakkan di atas kaca, dan juga di atas Surface pada jendela pengaturan. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="Surface" Color="#EDF2F9" />
+    <SolidColorBrush x:Key="Raised" Color="#F9FBFE" />
+    <SolidColorBrush x:Key="Field" Color="#1A12284A" />
+    <SolidColorBrush x:Key="Outline" Color="#3312284A" />
+    <SolidColorBrush x:Key="Divider" Color="#2412284A" />
+    <SolidColorBrush x:Key="Hover" Color="#2412284A" />
+    <SolidColorBrush x:Key="Pressed" Color="#3D12284A" />
+    <SolidColorBrush x:Key="Text" Color="#0E131C" />
+    <SolidColorBrush x:Key="Dim" Color="#28313F" />
+    <SolidColorBrush x:Key="Faint" Color="#74819A" />
+    <SolidColorBrush x:Key="Warning" Color="#9E1B16" />
+    <SolidColorBrush x:Key="Accent" Color="#1B5FCC" />
+    <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="CoverBack" Color="#1B5FCC" />
+    <SolidColorBrush x:Key="CoverIcon" Color="#E4EEFF" />
+
+    <!-- Untuk GlassSkin. Glass hanya dipakai kalau yang di belakangnya tidak bisa diperlihatkan. -->
+    <LinearGradientBrush x:Key="Glass" EndPoint="1,1">
+        <GradientStop Color="#EBFBFDFF" Offset="0" />
+        <GradientStop Color="#EBEFF4FB" Offset="0.55" />
+        <GradientStop Color="#EBFBFDFF" Offset="1" />
+    </LinearGradientBrush>
+    <LinearGradientBrush x:Key="Rim" EndPoint="1,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0" />
+        <GradientStop Color="#78FFFFFF" Offset="0.35" />
+        <GradientStop Color="#5AFFFFFF" Offset="0.6" />
+        <GradientStop Color="#EBFFFFFF" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="LitRim" Color="#FFFFFF" />
+</ResourceDictionary>

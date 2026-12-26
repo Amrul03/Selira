@@ -1,0 +1,17 @@
+<Application x:Class="Widget.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Yang pertama adalah warna, dan diganti oleh Appearance menurut temanya. -->
+                <ResourceDictionary Source="Themes/Dark.xaml" />
+                <ResourceDictionary Source="Themes/Controls.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <!-- Lengkungan sudut di bagian dalam; diisi oleh Appearance dari pengaturan. -->
+            <CornerRadius x:Key="InnerRadius">6</CornerRadius>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
