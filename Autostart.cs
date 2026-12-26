@@ -9,7 +9,7 @@ internal static class Autostart
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ApprovedKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
-    private const string EntryName = "Widget";
+    private const string EntryName = "Selira";
 
     private static string Command => $"\"{Environment.ProcessPath}\"";
 

@@ -29,7 +29,7 @@ public static class OpenMeteo
     private static readonly Lazy<HttpClient> Http = new(() =>
     {
         var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("Widget/0.2");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Selira/0.6");
         return client;
     });
 

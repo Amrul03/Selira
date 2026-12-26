@@ -30,7 +30,7 @@ public static class LrcLib
     private static readonly Lazy<HttpClient> Http = new(() =>
     {
         var client = new HttpClient { BaseAddress = new Uri("https://lrclib.net/api/"), Timeout = TimeSpan.FromSeconds(15) };
-        client.DefaultRequestHeaders.UserAgent.ParseAdd("DesktopWidget/0.6 (personal desktop widget)");
+        client.DefaultRequestHeaders.UserAgent.ParseAdd("Selira/0.6 (desktop widget)");
         return client;
     });
 

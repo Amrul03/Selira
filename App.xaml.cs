@@ -16,7 +16,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _singleInstance = new Mutex(initiallyOwned: true, @"Local\Widget.SingleInstance", out var isFirst);
+        _singleInstance = new Mutex(initiallyOwned: true, @"Local\Selira.SingleInstance", out var isFirst);
         if (!isFirst)
         {
             Shutdown();

@@ -2,7 +2,7 @@ using System.IO;
 
 namespace Widget;
 
-/// <summary>Catatan kesalahan di %APPDATA%\Widget\widget.log.</summary>
+/// <summary>Catatan kesalahan di %APPDATA%\Selira\selira.log.</summary>
 internal static class Log
 {
     private const long MaxBytes = 256 * 1024;
@@ -15,7 +15,7 @@ internal static class Log
             try
             {
                 Directory.CreateDirectory(Settings.Folder);
-                var file = new FileInfo(Path.Combine(Settings.Folder, "widget.log"));
+                var file = new FileInfo(Path.Combine(Settings.Folder, "selira.log"));
                 if (file.Exists && file.Length > MaxBytes) file.Delete();
                 File.AppendAllText(file.FullName, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} Gagal {action}: {exception}{Environment.NewLine}");
             }

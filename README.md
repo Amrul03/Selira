@@ -2,7 +2,7 @@
 
 Selira adalah widget kecil untuk Windows yang menampilkan jam, cuaca, baterai, lagu yang sedang diputar beserta liriknya, dan daftar tugas. Saat tidak dipakai, widget mengecil di tepi layar.
 
-Versi 0.6, masih tahap uji coba. Berkas dan jendela aplikasinya masih bernama "Widget".
+Versi 0.6, masih tahap uji coba.
 
 ## Yang dibutuhkan
 
@@ -13,9 +13,9 @@ Versi 0.6, masih tahap uji coba. Berkas dan jendela aplikasinya masih bernama "W
 ## Pemasangan
 
 1. **Pasang .NET 8.** Buka [halaman unduhan .NET 8](https://dotnet.microsoft.com/download/dotnet/8.0), cari bagian **.NET Desktop Runtime**, lalu unduh dan pasang versi **x64** untuk Windows. Lewati langkah ini kalau sudah punya.
-2. **Unduh widgetnya.** Ambil `Widget.exe` dari [halaman Releases](../../releases/latest).
-3. **Simpan di folder tetap**, misalnya `Documents\Widget`. Jangan dijalankan dari folder Downloads kalau nanti mau dipindah, karena fitur buka otomatis mengingat letak berkasnya.
-4. **Klik dua kali `Widget.exe`.** Widget muncul di bagian atas layar.
+2. **Unduh widgetnya.** Ambil `Selira.exe` dari [halaman Releases](../../releases/latest).
+3. **Simpan di folder tetap**, misalnya `Documents\Selira`. Jangan dijalankan dari folder Downloads kalau nanti mau dipindah, karena fitur buka otomatis mengingat letak berkasnya.
+4. **Klik dua kali `Selira.exe`.** Widget muncul di bagian atas layar.
 
 Windows mungkin menampilkan peringatan **"Windows protected your PC"** karena aplikasi ini belum punya tanda tangan digital. Kalau berkasnya memang dari halaman Releases di atas dan kamu memercayainya, klik **More info**, lalu **Run anyway**.
 
@@ -77,24 +77,24 @@ Ada tujuh pilihan: Gelap, Terang, Ikuti Windows, Kustom, Buku, Jendela, dan Kaca
 | Tidak terbuka otomatis setelah berkasnya dipindah | Buka widget dari tempat barunya, lalu nyalakan lagi pilihannya di Pengaturan |
 | Widget terasa berat | Matikan **Efek cuaca bergerak** di Pengaturan |
 
-Kalau masih bermasalah, laporkan lewat tab **Issues**. Sebutkan versi Windows, aplikasi musik yang dipakai, dan langkah sampai masalahnya muncul. Catatan kesalahan ada di `%APPDATA%\Widget\widget.log`; periksa isinya dulu sebelum dibagikan.
+Kalau masih bermasalah, laporkan lewat tab **Issues**. Sebutkan versi Windows, aplikasi musik yang dipakai, dan langkah sampai masalahnya muncul. Catatan kesalahan ada di `%APPDATA%\Selira\selira.log`; periksa isinya dulu sebelum dibagikan.
 
 ## Data dan privasi
 
-- Pengaturan dan tugas disimpan di laptopmu, di folder `%APPDATA%\Widget`.
+- Pengaturan dan tugas disimpan di laptopmu, di folder `%APPDATA%\Selira`.
 - Nama kota yang dicari dan koordinat kota pilihanmu dikirim ke [Open-Meteo](https://open-meteo.com) untuk data cuaca.
 - Judul, artis, album, dan durasi lagu dikirim ke [LRCLIB](https://lrclib.net) untuk mencari lirik. Matikan **Lirik** di Pengaturan kalau tidak mau.
 - Tema Kaca membaca gambar di belakang widget untuk membuat efek kaca. Gambarnya tidak disimpan atau dikirim.
 
 ## Memperbarui
 
-Klik kanan widget → **Keluar**, lalu ganti `Widget.exe` lama dengan yang baru di folder yang sama. Pengaturan dan tugasmu tetap ada.
+Klik kanan widget → **Keluar**, lalu ganti `Selira.exe` lama dengan yang baru di folder yang sama. Pengaturan dan tugasmu tetap ada.
 
 ## Menghapus
 
 1. Matikan **Buka otomatis saat Windows dinyalakan** di Pengaturan.
-2. Klik kanan widget → **Keluar**, lalu hapus `Widget.exe`.
-3. Untuk menghapus pengaturan dan tugas juga, hapus folder `%APPDATA%\Widget`.
+2. Klik kanan widget → **Keluar**, lalu hapus `Selira.exe`.
+3. Untuk menghapus pengaturan dan tugas juga, hapus folder `%APPDATA%\Selira`.
 
 ## Membangun dari kode
 
@@ -104,4 +104,4 @@ Butuh [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0). Jalankan d
 dotnet publish -c Release
 ```
 
-Hasilnya ada di `dist\Widget.exe`.
+Hasilnya ada di `dist\Selira.exe`.

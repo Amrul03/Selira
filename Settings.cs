@@ -11,7 +11,7 @@ namespace Widget;
 /// </summary>
 public enum ThemeChoice { Dark, Light, Auto, Custom, Book, Window, Glass }
 
-/// <summary>Pengaturan yang disimpan di %APPDATA%\Widget\settings.json.</summary>
+/// <summary>Pengaturan yang disimpan di %APPDATA%\Selira\settings.json.</summary>
 public sealed class Settings
 {
     public const double MaxCornerRadius = 22;
@@ -20,7 +20,7 @@ public sealed class Settings
     private const string DefaultAccent = "#2FB8A6";
 
     public static string Folder { get; } =
-        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Widget");
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Selira");
 
     private static readonly string FilePath = Path.Combine(Folder, "settings.json");
 

@@ -13,7 +13,7 @@ internal sealed class TrayIcon : IDisposable
         using var file = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/widget.ico")).Stream;
         _icon = new Forms.NotifyIcon
         {
-            Text = "Widget",
+            Text = "Selira",
             Icon = new System.Drawing.Icon(file, Forms.SystemInformation.SmallIconSize),
             Visible = true
         };
